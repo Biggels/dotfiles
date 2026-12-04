@@ -1,3 +1,15 @@
+okay, starting fresh, human writing only.
+
+what do i need to know?
+
+- you clone this repo into `~`
+- you run `stow` and the name of one of the folders
+- that symlinks everything under that folder into `~` (since that's where we cloned the repo, that's where we are)
+- so `stow ncspot` will create symlinks in `~/.ncspot`
+- explain the problem when the folder doesn't exist, --nofolding option
+- nixos needs a custom target
+- remember that any edits in the target locations are actually happening in this repo because they're symlinks, and you need to commit and push from this repo if you want them to be saved
+
 # dotfiles
 
 Configuration for my single NixOS desktop. GNU Stow deploys the files from this

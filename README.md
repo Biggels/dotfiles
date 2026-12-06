@@ -1,81 +1,86 @@
-okay, starting fresh, human writing only.
-
-what do i need to know?
-
-- you clone this repo into `~`
-- you run `stow` and the name of one of the folders
-- that symlinks everything under that folder into `~` (since that's where we cloned the repo, that's where we are)
-- so `stow ncspot` will create symlinks in `~/.ncspot`
-- explain the problem when the folder doesn't exist, --nofolding option
-- nixos needs a custom target
-- remember that any edits in the target locations are actually happening in this repo because they're symlinks, and you need to commit and push from this repo if you want them to be saved
-
 # dotfiles
 
-Configuration for my single NixOS desktop. GNU Stow deploys the files from this
-repository to their expected locations, while NixOS remains responsible for
-building and activating the operating-system configuration.
+## How to use
+Make sure you have an SSH key on the machine that's added to your Github settings, and that you've set `git config --global user.name` and `git config --global user.email`, so you can commit.
 
-## Stow packages
-
-- `claude` deploys `~/.claude/CLAUDE.md`.
-- `emacs` deploys `~/.config/emacs/init.el`.
-- `ncspot` deploys `~/.config/ncspot/config.toml`.
-- `nixos` deploys the NixOS configuration to `/etc/nixos`.
-
-## Clone
-
-Clone the repository directly under the home directory so Stow's default target
-is the home directory:
-
+Then clone the dotfiles repo into your user directory:
 ```sh
 cd ~
 git clone git@github.com:Biggels/dotfiles.git
 cd dotfiles
 ```
 
-## Deploy user configuration
-
-Deploy user packages from the repository root:
-
+And stow the packages you want:
 ```sh
-stow claude ncspot
+stow claude
 ```
-
-Emacs writes generated state such as `elpa` and `eln-cache` alongside its
-configuration. Keep `~/.config/emacs` as a real directory and link only the
-tracked files into it. On a fresh installation, create that directory before
-running Stow:
-
 ```sh
-mkdir -p ~/.config/emacs
+stow ncspot
+```
+```sh
 stow --no-folding emacs
 ```
-
-Using `--no-folding` prevents Stow from replacing the entire
-`~/.config/emacs` directory with a symlink into this repository, so files Emacs
-creates remain outside the repository. The generated directories are also
-listed in `.gitignore` as a safeguard.
-
-Remove a package's links without deleting the files in this repository. Use
-`--no-folding` for Emacs for the same reason:
-
 ```sh
-stow --delete --no-folding emacs
+stow --target=/etc/nixos nixos
 ```
 
-## Deploy the NixOS configuration
 
-The NixOS package uses a different target:
+> [!IMPORTANT]
+> Remember to come back to this repo to commit and push any changes you make to these config files.
 
-```sh
-sudo stow --dir="$HOME/dotfiles" --target=/etc/nixos nixos
-```
+## How stow works
+### Basics
+Each top-level folder within this dotfiles directory (`ncspot`, `nixos`, etc.) is one of our stow "packages". Everything inside the package's folder is what gets "stowed" when we stow a particular package. 
 
-Stow will refuse to overwrite existing regular files. Read
-[`nixos/README.md`](nixos/README.md) before the first deployment for the safe
-installation and migration sequence.
+The "stow directory" is the folder where stow will look for "packages". It defaults to the current directory, so we usually want to run stow from this dotfiles directory so it will find our packages here. If you're running stow from somewhere else, you can specify the stow directory with `--dir=DIR`.
 
-Once deployed, the files under `/etc/nixos` are symlinks into this repository.
-Editing the tracked files therefore edits the active source configuration; a
-`nixos-rebuild` is still required to build and activate the change.
+A "target directory" is a place somewhere else on the filesystem where we want to "stow" our packages. Defaults to the parent of the current directory, so if we clone dotfiles into our home folder and run stow from `~/dotfiles`, then `~` will be the default target directory.
+
+When we `stow some-package`, it looks for a folder in the stow directory that matches the package name we gave. It then creates symlinks in the target directory that point back to the actual files and folders *inside* that package folder. For example, `stow claude` will create a symlink pointing `~/.claude` to `~/dotfiles/claude/.claude`.
+
+It has a default ignore list that includes things like `.git`, `.gitignore`, and `README.*` and `LICENSE.*` at the top level of a package, so it won't stow those. You can override that list with a `.stow-local-ignore` file inside the package directory.
+
+Stow won't overwrite existing files, so if a file you're trying to stow already exists (like `configuration.nix` or `hardware-configuration.nix`), you need to delete or move them first.
+
+When you delete a stowed package with `stow --delete some-package`, it goes through the target directory and removes every symlink it finds that points back to inside that package's folder. So it won't remove any existing folders or any other symlinks that point elsewhere.
+
+### Folding
+By default stow will try to create as few symlinks as possible, meaning it will create symlinks that point to entire folders within the package directory if it can, i.e. if that folder doesn't already exist in the target directory, so it can avoid creating individual symlinks for all the children.
+
+<details>
+  <summary>This example from the manual is a good illustration if you need more detail:</summary>
+  
+>For example, suppose that no packages have yet been installed in
+‘/usr/local’; it’s completely empty (except for the ‘stow’ subdirectory,
+of course).  Now suppose the Perl package is installed.  Recall that it
+includes the following directories in its installation image: ‘bin’;
+‘info’; ‘lib/perl’; ‘man/man1’.  Rather than creating the directory
+‘/usr/local/bin’ and populating it with symlinks to
+‘../stow/perl/bin/perl’ and ‘../stow/perl/bin/a2p’ (and so on), Stow
+will create a single symlink, ‘/usr/local/bin’, which points to
+‘stow/perl/bin’.  In this way, it still works to refer to
+‘/usr/local/bin/perl’ and ‘/usr/local/bin/a2p’, and fewer symlinks have
+been created.  This is called “tree folding”, since an entire subtree is
+“folded” into a single symlink.
+>
+>   To complete this example, Stow will also create the symlink
+‘/usr/local/info’ pointing to ‘stow/perl/info’; the symlink
+‘/usr/local/lib’ pointing to ‘stow/perl/lib’; and the symlink
+‘/usr/local/man’ pointing to ‘stow/perl/man’.
+>
+>   Now suppose that instead of installing the Perl package into an empty
+target tree, the target tree is not empty to begin with.  Instead, it
+contains several files and directories installed under a different
+system-administration philosophy.  In particular, ‘/usr/local/bin’
+already exists and is a directory, as are ‘/usr/local/lib’ and
+‘/usr/local/man/man1’.  In this case, Stow will descend into
+‘/usr/local/bin’ and create symlinks to ‘../stow/perl/bin/perl’ and
+‘../stow/perl/bin/a2p’ (etc.), and it will descend into ‘/usr/local/lib’
+and create the tree-folding symlink ‘perl’ pointing to
+‘../stow/perl/lib/perl’, and so on.  As a rule, Stow only descends as
+far as necessary into the target tree when it can create a tree-folding
+symlink.  However, this behaviour can be changed via the ‘--no-folding’
+option;
+</details>
+
+This can sometimes be an issue with some applications (like emacs) that store generated files in their config folders. If you stow on a fresh install where you haven't launched the application yet, that application's config folder won't exist yet, so stow will create that folder itself as a symlink. Then when you launch the application and it writes files into that folder, because it's a symlink it's actually writing files into dotfiles, which we don't want. With those applications you can use the `--no-folding` option to force stow to create real folders for everything and only symlink individual files.

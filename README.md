@@ -14,6 +14,9 @@ cd dotfiles
 ```
 ### Stow
 ```sh
+stow git
+```
+```sh
 stow --no-folding claude
 ```
 ```sh

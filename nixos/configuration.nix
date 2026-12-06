@@ -1,1 +1,30 @@
+{ pkgs, ... }:
 
+{
+  imports = [ ./hardware-configuration.nix ];
+
+  boot.loader = {
+    systemd-boot.enable = true;
+    efi.canTouchEfiVariables = true;
+  };
+
+  users.users = {
+    paperbugger = {
+      isNormalUser = true;
+      extraGroups = [
+        "wheel"
+      ];
+    };
+  };
+
+  services.openssh.enable = true;
+
+  environment.systemPackages = [
+    pkgs.git
+    pkgs.stow
+  ];
+
+
+
+  system.stateVersion = "26.11";
+}

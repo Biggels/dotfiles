@@ -1,18 +1,20 @@
 # dotfiles
 
 ## How to use
-Make sure you have an SSH key on the machine that's added to your Github settings, and that you've set `git config --global user.name` and `git config --global user.email`, so you can commit.
+### Prerequisites
+- `git` and `stow` installed
+- An SSH key on the machine that's added to your Github settings
+- `git config --global user.name` and `git config --global user.email` set
 
-Then clone the dotfiles repo into your user directory:
+### Clone
 ```sh
 cd ~
 git clone git@github.com:Biggels/dotfiles.git
 cd dotfiles
 ```
-
-And stow the packages you want:
+### Stow
 ```sh
-stow claude
+stow --no-folding claude
 ```
 ```sh
 stow ncspot
@@ -21,8 +23,19 @@ stow ncspot
 stow --no-folding emacs
 ```
 ```sh
-stow --target=/etc/nixos nixos
+sudo stow --target=/etc/nixos nixos
 ```
+
+### NixOS
+A fresh NixOS install on a new computer has a couple of extra steps to get up and running, since you won't have your `configuration.nix` with all your packages and settings until you stow, and you need to get the correct hardware-configuration file in place.
+- `ssh-keygen` and add the public key to your Github settings
+- `nix-shell -p git stow` so you have those packages available in a temporary shell
+- move or delete `/etc/nixos/configuration.nix` to make room for the one we're about to stow
+- TODO: need to clarify how hardware-configuration.nix will work on a fresh computer...configuration.nix will come from the dotfiles, but hardware-configuration.nix will have been generated upon NixOS install on the new computer, right? So that actually needs to be moved into the dotfiles? update this section when I've run my install on my physical computer so I can write down exactly the order of events
+- run the stow command
+- `sudo nixos-rebuild switch`
+- exit your temporary shell because you don't need it anymore, now you should have git and stow from configuration.nix
+
 
 
 > [!IMPORTANT]
@@ -34,11 +47,11 @@ Each top-level folder within this dotfiles directory (`ncspot`, `nixos`, etc.) i
 
 The "stow directory" is the folder where stow will look for "packages". It defaults to the current directory, so we usually want to run stow from this dotfiles directory so it will find our packages here. If you're running stow from somewhere else, you can specify the stow directory with `--dir=DIR`.
 
-A "target directory" is a place somewhere else on the filesystem where we want to "stow" our packages. Defaults to the parent of the current directory, so if we clone dotfiles into our home folder and run stow from `~/dotfiles`, then `~` will be the default target directory.
+A "target directory" is a place somewhere else on the filesystem where we want to "stow" our packages. Defaults to the parent of the stow directory, so if we clone dotfiles into our home folder and run stow from `~/dotfiles`, then `~` will be the default target directory.
 
-When we `stow some-package`, it looks for a folder in the stow directory that matches the package name we gave. It then creates symlinks in the target directory that point back to the actual files and folders *inside* that package folder. For example, `stow claude` will create a symlink pointing `~/.claude` to `~/dotfiles/claude/.claude`.
+When we `stow some-package`, it looks for a folder in the stow directory that matches the package name we gave. It then creates symlinks in the target directory that point back to the actual files and folders *inside* that package folder. It won't symlink folders that already exist. For example, `stow ncspot` won't create a symlink for `~/.config` because that folder already exists even on a fresh install, but it will create a symlink pointing `~/.config/ncspot` to `~/dotfiles/ncspot/.config/ncspot`.
 
-It has a default ignore list that includes things like `.git`, `.gitignore`, and `README.*` and `LICENSE.*` at the top level of a package, so it won't stow those. You can override that list with a `.stow-local-ignore` file inside the package directory.
+It has a default ignore list that includes things like `.git`, `.gitignore`, and `README.*` and `LICENSE.*` at the top level of a package, so it won't stow those. You can replace that list with a `.stow-local-ignore` file inside the package directory.
 
 Stow won't overwrite existing files, so if a file you're trying to stow already exists (like `configuration.nix` or `hardware-configuration.nix`), you need to delete or move them first.
 

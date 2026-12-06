@@ -4,7 +4,7 @@
 ### Prerequisites
 - `git` and `stow` installed
 - An SSH key on the machine that's added to your Github settings
-- `git config --global user.name` and `git config --global user.email` set
+- `git config --global user.name` and `git config --global user.email` set in order to commit changes
 
 ### Clone
 ```sh
@@ -26,17 +26,8 @@ stow --no-folding emacs
 sudo stow --target=/etc/nixos nixos
 ```
 
-### NixOS
-A fresh NixOS install on a new computer has a couple of extra steps to get up and running, since you won't have your `configuration.nix` with all your packages and settings until you stow, and you need to get the correct hardware-configuration file in place.
-- `ssh-keygen` and add the public key to your Github settings
-- `nix-shell -p git stow` so you have those packages available in a temporary shell
-- move or delete `/etc/nixos/configuration.nix` to make room for the one we're about to stow
-- TODO: need to clarify how hardware-configuration.nix will work on a fresh computer...configuration.nix will come from the dotfiles, but hardware-configuration.nix will have been generated upon NixOS install on the new computer, right? So that actually needs to be moved into the dotfiles? update this section when I've run my install on my physical computer so I can write down exactly the order of events
-- run the stow command
-- `sudo nixos-rebuild switch`
-- exit your temporary shell because you don't need it anymore, now you should have git and stow from configuration.nix
-
-
+### Fresh NixOS Install
+A fresh NixOS install on a new computer requires several extra steps before you can stow. See the [NixOS Readme](nixos/README.md) for the step by step process.
 
 > [!IMPORTANT]
 > Remember to come back to this repo to commit and push any changes you make to these config files.

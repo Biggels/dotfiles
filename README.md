@@ -3,9 +3,6 @@
 ## How to use
 ### Prerequisites
 - `git` and `stow` installed
-- An SSH key on the machine that's added to your Github settings
-- `git config --global user.name` and `git config --global user.email` set in order to commit changes
-  - `stow git` below will handle this, so don't bother setting it manually
 
 ### Clone
 ```sh

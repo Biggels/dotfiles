@@ -9,17 +9,25 @@ the goal is to get the desktop working for day-to-day projects and learning and 
 note: i'm intentionally avoiding home-manager. the line is that nix is used to configure the system, and this dotfiles repo is used to manage user config files. 
 
 ## Fresh NixOS Install
+>[!IMPORTANT]
+>Secure Boot must be off
+
 Boot from the live ISO on the machine and set up the drive and initial config:
 ```sh
+sudo -i
+
+# IMPORTANT: identify the correct disk
+lsblk
+
 # make the GPT partition table with boot and root partitions
-parted /dev/sda -- mklabel gpt
-parted /dev/sda -- mkpart ESP fat32 1MB 1GB
-parted /dev/sda -- set 1 esp on
-parted /dev/sda -- mkpart root ext4 1GB 100%
+parted /dev/DISK -- mklabel gpt
+parted /dev/DISK -- mkpart ESP fat32 1MB 1GB
+parted /dev/DISK -- set 1 esp on
+parted /dev/DISK -- mkpart root ext4 1GB 100%
 
 # format with labels so we can refer to the partitions by name
-mkfs.fat -F 32 -n boot /dev/sda1
-mkfs.ext4 -L nixos /dev/sda2
+mkfs.fat -F 32 -n boot /dev/DISKp1
+mkfs.ext4 -L nixos /dev/DISKp2
 
 # Mount where the installer expects them
 mount /dev/disk/by-label/nixos /mnt
@@ -38,18 +46,28 @@ git clone https://github.com/Biggels/dotfiles.git
 cp dotfiles/nixos/configuration.nix /mnt/etc/nixos # replaces the one that's there
 ```
 
-Run `nixos-install`, set passwords, reboot into the installed OS on the hard drive.
+Install and set passwords
+```sh
+nixos-install
+# it will ask to set the root password at the end - do that
+
+# then run this to set the password for the user
+nixos-enter --root /mnt -c 'passwd paperbugger'
+```
+
+Reboot into the installed OS on the hard drive.
 
 Clone dotfiles properly and get the new hardware-configuration.nix into the repo:
 ```sh
 ssh-keygen # copy this into Github
+cd ~
 git clone git@github.com:Biggels/dotfiles.git
 cd dotfiles
 
 stow git # to get user.name and user.email set
 
-cp /etc/nixos/hardware-configuration.nix nixos/configuration.nix # replaces the one that's there
-git add .
+cp /etc/nixos/hardware-configuration.nix nixos/hardware-configuration.nix # replaces the one that's there
+git add nixos/hardware-configuration.nix
 git commit -m "update hardware-configuration.nix for new machine"
 git push
 ```
@@ -62,3 +80,5 @@ mv /etc/nixos/hardware-configuration.nix ~/hardware-configuration-backup.nix
 sudo stow --target=/etc/nixos nixos
 sudo nixos-rebuild switch
 ```
+
+Then you can stow the rest of the packages (see the root [README](../README.md)) so that user-side config is done.

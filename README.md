@@ -5,6 +5,7 @@
 - `git` and `stow` installed
 - An SSH key on the machine that's added to your Github settings
 - `git config --global user.name` and `git config --global user.email` set in order to commit changes
+  - `stow git` below will handle this, so don't bother setting it manually
 
 ### Clone
 ```sh
@@ -14,19 +15,19 @@ cd dotfiles
 ```
 ### Stow
 ```sh
-stow git
+stow --no-folding git
 ```
 ```sh
 stow --no-folding claude
 ```
 ```sh
-stow ncspot
+stow --no-folding ncspot
 ```
 ```sh
 stow --no-folding emacs
 ```
 ```sh
-sudo stow --target=/etc/nixos nixos
+sudo stow --target=/etc/nixos --no-folding nixos
 ```
 
 ### Fresh NixOS Install
@@ -43,7 +44,7 @@ The "stow directory" is the folder where stow will look for "packages". It defau
 
 A "target directory" is a place somewhere else on the filesystem where we want to "stow" our packages. Defaults to the parent of the stow directory, so if we clone dotfiles into our home folder and run stow from `~/dotfiles`, then `~` will be the default target directory.
 
-When we `stow some-package`, it looks for a folder in the stow directory that matches the package name we gave. It then creates symlinks in the target directory that point back to the actual files and folders *inside* that package folder. It won't symlink folders that already exist. For example, `stow ncspot` won't create a symlink for `~/.config` because that folder already exists even on a fresh install, but it will create a symlink pointing `~/.config/ncspot` to `~/dotfiles/ncspot/.config/ncspot`.
+When we `stow some-package`, it looks for a folder in the stow directory that matches the package name we gave. It then creates symlinks in the target directory that point back to the actual files and folders *inside* that package folder. It won't symlink folders that already exist. For example, `stow ncspot` won't create a symlink for `~/.config` if that folder already exists, but it will create a symlink pointing `~/.config/ncspot` to `~/dotfiles/ncspot/.config/ncspot`. See the folding section below for more details.
 
 It has a default ignore list that includes things like `.git`, `.gitignore`, and `README.*` and `LICENSE.*` at the top level of a package, so it won't stow those. You can replace that list with a `.stow-local-ignore` file inside the package directory.
 
@@ -91,3 +92,5 @@ option;
 </details>
 
 This can sometimes be an issue with some applications (like emacs) that store generated files in their config folders. If you stow on a fresh install where you haven't launched the application yet, that application's config folder won't exist yet, so stow will create that folder itself as a symlink. Then when you launch the application and it writes files into that folder, because it's a symlink it's actually writing files into dotfiles, which we don't want. With those applications you can use the `--no-folding` option to force stow to create real folders for everything and only symlink individual files.
+
+And on a new machine the issue can actually occur even if the particular application you're stowing doesn't write any generated files to its config folder. When you're on a fresh install of an OS, there may be no `~/.config` folder yet. So when you do your very first stow of an application whose config lives under `~/.config` (like emacs or ncspot), it will actually symlink the entire `~/.config` folder, and then any other application that writes config there will end up writing into the repo. So when in doubt, just use `--no-folding` - for the small config directories we're managing, the folding has basically no benefit anyway.

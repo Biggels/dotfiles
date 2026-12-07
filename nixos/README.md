@@ -26,6 +26,7 @@ parted /dev/DISK -- set 1 esp on
 parted /dev/DISK -- mkpart root ext4 1GB 100%
 
 # format with labels so we can refer to the partitions by name
+# I'm using DISKp1/2 here as if it's an NVMe drive, but on a SATA drive it would just be DISK1/2
 mkfs.fat -F 32 -n boot /dev/DISKp1
 mkfs.ext4 -L nixos /dev/DISKp2
 
@@ -64,7 +65,7 @@ cd ~
 git clone git@github.com:Biggels/dotfiles.git
 cd dotfiles
 
-stow git # to get user.name and user.email set
+stow --no-folding git # to get user.name and user.email set
 
 cp /etc/nixos/hardware-configuration.nix nixos/hardware-configuration.nix # replaces the one that's there
 git add nixos/hardware-configuration.nix
@@ -77,7 +78,7 @@ Now you have the correct `configuration.nix` and `hardware-configuration.nix` in
 mv /etc/nixos/configuration.nix ~/configuration-backup.nix
 mv /etc/nixos/hardware-configuration.nix ~/hardware-configuration-backup.nix
 
-sudo stow --target=/etc/nixos nixos
+sudo stow --target=/etc/nixos --no-folding nixos
 sudo nixos-rebuild switch
 ```
 

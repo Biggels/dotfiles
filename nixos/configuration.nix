@@ -9,6 +9,7 @@
   };
 
   networking.hostName = "hephaestus";
+  time.timeZone = "America/New_York";
 
   users.users = {
     paperbugger = {

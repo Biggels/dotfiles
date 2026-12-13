@@ -8,6 +8,8 @@
     efi.canTouchEfiVariables = true;
   };
 
+  networking.hostName = "hephaestus";
+
   users.users = {
     paperbugger = {
       isNormalUser = true;

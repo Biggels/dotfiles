@@ -84,6 +84,8 @@ Then you can stow the rest of the packages (see the root [README](../README.md))
 ## After the install:
 - turn off ssh
 - test audio
+- NVIDIA drivers
+- add Windows to boot menu
 - get printing working
 - point steam at existing game installs from the game drive
 - test flakes to add nixfmt to the dotfiles dev environment

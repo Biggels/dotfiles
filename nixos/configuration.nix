@@ -41,7 +41,7 @@
     pkgs.librewolf
     pkgs.discord
     pkgs.steam
-    pkgs.emacs
+    pkgs.emacs-pgtk # pgtk is for wayland
     pkgs.pocket-casts
   ];
 

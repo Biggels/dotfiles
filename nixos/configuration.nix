@@ -55,5 +55,8 @@
   nix.gc.persistent = true;
   nix.gc.options = "--delete-older-than 30d";
 
+  nix.optimise.automatic = true;
+  nix.optimise.dates = "weekly";
+
   system.stateVersion = "26.11";
 }

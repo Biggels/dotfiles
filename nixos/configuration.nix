@@ -4,7 +4,10 @@
   imports = [ ./hardware-configuration.nix ];
 
   boot.loader = {
-    systemd-boot.enable = true;
+    systemd-boot = {
+      enable = true;
+      configurationLimit = 20;
+    };
     efi.canTouchEfiVariables = true;
   };
 
@@ -51,7 +54,6 @@
   nix.gc.dates = "weekly";
   nix.gc.persistent = true;
   nix.gc.options = "--delete-older-than 30d";
-  boot.loader.systemd-boot.configurationLimit = 20;
 
   system.stateVersion = "26.11";
 }

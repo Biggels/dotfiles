@@ -47,5 +47,11 @@
   # this enables some extra hardware integration and compatibility settings that you don't get with just pkgs.steam
   programs.steam.enable = true;
 
+  nix.gc.automatic = true;
+  nix.gc.dates = "weekly";
+  nix.gc.persistent = true;
+  nix.gc.options = "--delete-older-than 30d";
+  boot.loader.systemd-boot.configurationLimit = 20;
+
   system.stateVersion = "26.11";
 }

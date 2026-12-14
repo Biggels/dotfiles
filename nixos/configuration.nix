@@ -58,5 +58,9 @@
   nix.optimise.automatic = true;
   nix.optimise.dates = "weekly";
 
+  system.autoUpgrade.enable = true;
+  system.autoUpgrade.dates = "weekly";
+  system.autoUpgrade.operation = "boot";
+
   system.stateVersion = "26.11";
 }

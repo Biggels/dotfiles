@@ -80,3 +80,13 @@ sudo nixos-rebuild switch
 ```
 
 Then you can stow the rest of the packages (see the root [README](../README.md)) so that user-side config is done.
+
+## After the install:
+- turn off ssh
+- test audio
+- get printing working
+- point steam at existing game installs from the game drive
+- test flakes to add nixfmt to the dotfiles dev environment
+- then test a dev environment for workig with exercism cli
+- then one for having chatgpt optimize llama.cpp for my hardware to see what tok/s we can get for qwen and inkling
+

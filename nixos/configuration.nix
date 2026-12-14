@@ -40,10 +40,12 @@
     pkgs.stow
     pkgs.librewolf
     pkgs.discord
-    pkgs.steam
     pkgs.emacs-pgtk # pgtk is for wayland
     pkgs.pocket-casts
   ];
+
+  # this enables some extra hardware integration and compatibility settings that you don't get with just pkgs.steam
+  programs.steam.enable = true;
 
   system.stateVersion = "26.11";
 }

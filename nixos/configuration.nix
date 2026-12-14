@@ -34,9 +34,15 @@
 
   services.openssh.enable = true;
 
+  nixpkgs.config.allowUnfree = true;
   environment.systemPackages = [
     pkgs.git
     pkgs.stow
+    pkgs.librewolf
+    pkgs.discord
+    pkgs.steam
+    pkgs.emacs
+    pkgs.pocket-casts
   ];
 
   system.stateVersion = "26.11";

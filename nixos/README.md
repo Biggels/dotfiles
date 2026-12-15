@@ -94,5 +94,5 @@ Then you can stow the rest of the packages (see the root [README](../README.md))
 - get printing working
 - test flakes to add nixfmt to the dotfiles dev environment
 - then test a dev environment for workig with exercism cli
-- then one for having chatgpt optimize llama.cpp for my hardware to see what tok/s we can get for qwen and inkling
-
+- then one for having chatgpt optimize llama.cpp/vllm/whatever for my hardware to see what tok/s we can get for qwen and inkling
+- then one for boot.dev, start working on the RAG course

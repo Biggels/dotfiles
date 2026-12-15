@@ -3,6 +3,18 @@
 {
   imports = [ ./hardware-configuration.nix ];
 
+  fileSystems."/mnt/games" = {
+    device = "/dev/disk/by-label/games";
+    fsType = "ext4";
+    options = [ "nofail" ];
+  };
+
+  fileSystems."/mnt/backups" = {
+    device = "/dev/disk/by-label/backups";
+    fsType = "ntfs3";
+    options = [ "nofail" "uid=1000" "gid=100" "fmask=137" "dmask=027" ];
+  };
+
   boot.loader = {
     systemd-boot = {
       enable = true;

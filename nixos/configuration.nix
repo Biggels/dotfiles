@@ -63,15 +63,15 @@
   programs.steam.enable = true;
 
   nix.gc.automatic = true;
-  nix.gc.dates = "weekly";
+  nix.gc.dates = "Tue";
   nix.gc.persistent = true;
   nix.gc.options = "--delete-older-than 30d";
 
   nix.optimise.automatic = true;
-  nix.optimise.dates = "weekly";
+  nix.optimise.dates = "Wed";
 
   system.autoUpgrade.enable = true;
-  system.autoUpgrade.dates = "weekly";
+  system.autoUpgrade.dates = "Mon";
   system.autoUpgrade.operation = "boot";
 
   system.stateVersion = "26.11";

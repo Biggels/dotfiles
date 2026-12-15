@@ -82,6 +82,7 @@ sudo nixos-rebuild switch
 Then you can stow the rest of the packages (see the root [README](../README.md)) so that user-side config is done.
 
 ## After the install:
+- partition games, format ext4 and call it games, reboot, then chown the mount point to my user
 - turn off ssh
 - test audio
 - NVIDIA drivers

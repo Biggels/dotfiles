@@ -9,12 +9,15 @@ note: i'm intentionally avoiding home-manager. the line is that nix is used to c
 >[!IMPORTANT]
 >Secure Boot must be off
 
+>[!TIP]
+>If you tested your config on a different machine first, like a VM, use the same ISO on the new machine so you get the same nixpkgs version you were testing
+
 Boot from the live ISO on the machine and set up the drive and initial config:
 ```sh
 sudo -i
 
-# IMPORTANT: identify the correct disk
-lsblk
+# IMPORTANT: identify the correct disk - check the FSTYPE and LABEL to make sure you're not targeting a Windows NTFS device
+lsblk -o NAME,SIZE,MODEL,SERIAL,FSTYPE,LABEL
 
 # make the GPT partition table with boot and root partitions
 parted /dev/DISK -- mklabel gpt

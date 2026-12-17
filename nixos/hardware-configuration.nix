@@ -12,12 +12,12 @@
   boot.extraModulePackages = [ ];
 
   fileSystems."/" =
-    { device = "/dev/disk/by-uuid/8b98a4ee-4f74-492d-967c-8267e96d23e7";
+    { device = "/dev/disk/by-uuid/e1f460f6-d70b-4d89-836b-be26b769d1b4";
       fsType = "ext4";
     };
 
   fileSystems."/boot" =
-    { device = "/dev/disk/by-uuid/1024-0616";
+    { device = "/dev/disk/by-uuid/194E-8A22";
       fsType = "vfat";
       options = [ "fmask=0077" "dmask=0077" ];
     };

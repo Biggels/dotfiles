@@ -9,6 +9,9 @@ note: i'm intentionally avoiding home-manager. the line is that nix is used to c
 >[!IMPORTANT]
 >Secure Boot must be off
 
+>[!IMPORTANT]
+>Also, if you have a Windows drive on the same machine that you're going to dual-boot from, unplug it first so you can't accidentally wipe it
+
 >[!TIP]
 >If you tested your config on a different machine first, like a VM, use the same ISO on the new machine so you get the same nixpkgs version you were testing
 
@@ -22,6 +25,7 @@ lsblk -o NAME,SIZE,MODEL,SERIAL,FSTYPE,LABEL,MOUNTPOINTS
 
 # make the GPT partition table with boot and root partitions
 # you'll get a message after each of these commands saying "Information: You may need to update /etc/fstab" - that's expected
+# also, before the first command, if the disk isn't empty, you'll get a warning like "The existing disk label will be destroyed and all data on this disk will be lost. Do you want to continue?" - answer Yes if you're absolutely certain it's the right disk
 parted /dev/[DISK] -- mklabel gpt
 parted /dev/[DISK] -- mkpart ESP fat32 1MB 1GB
 parted /dev/[DISK] -- set 1 esp on
@@ -89,11 +93,13 @@ You could either sign into the browser and sign into GitHub and upload it manual
 ```sh
 ssh-keygen
 nix-shell -p gh
-gh auth login
+GH_BROWSER=echo gh auth login # the GH_BROWSER=echo part just prints the url instead of opening the desktop browser
 # Pick GitHub.com -> Login with web browser -> SSH -> upload existing public key -> give it a title, then open the url (github.com/login/device) on your phone, sign in to GitHub if you aren't already, and enter the one-time code it gave you in the terminal
-# you can press enter to open the url in the browser on the desktop and then just close it, and it should say Authentication complete and uploaded the SSH key to your GitHub account
-ssh -T git@github.com # to test
-# and as long as it's working, you can exit the temp shell with Ctrl + D
+# you can press enter to open the url in the browser on the desktop and then just close it, and it should say Authentication complete and uploaded the SSH key to your GitHub account. test with:
+ssh -T git@github.com
+# and as long as it's working, log out of the gh cli with:
+gh auth logout
+# and then you can exit the temp shell with Ctrl + D
 ```
 
 Then we want to clone dotfiles and get the new hardware-configuration.nix into the repo: 
@@ -134,6 +140,6 @@ Then you can stow the rest of the packages (see the root [README](../README.md))
 - add Windows to boot menu
 - get printing working
 - test flakes to add nixfmt to the dotfiles dev environment
-- then test a dev environment for workig with exercism cli
+- then test a dev environment for working with exercism cli
 - then one for having chatgpt optimize llama.cpp/vllm/whatever for my hardware to see what tok/s we can get for qwen and inkling
 - then one for boot.dev, start working on the RAG course

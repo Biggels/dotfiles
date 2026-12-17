@@ -17,34 +17,57 @@ Boot from the live ISO on the machine and set up the drive and initial config:
 sudo -i
 
 # IMPORTANT: identify the correct disk - check the FSTYPE and LABEL to make sure you're not targeting a Windows NTFS device
-lsblk -o NAME,SIZE,MODEL,SERIAL,FSTYPE,LABEL
+lsblk -o NAME,SIZE,MODEL,SERIAL,FSTYPE,LABEL,MOUNTPOINTS
+# replace [DISK] in the commands below with the name from lsblk
 
 # make the GPT partition table with boot and root partitions
-parted /dev/DISK -- mklabel gpt
-parted /dev/DISK -- mkpart ESP fat32 1MB 1GB
-parted /dev/DISK -- set 1 esp on
-parted /dev/DISK -- mkpart root ext4 1GB 100%
+# you'll get a message after each of these commands saying "Information: You may need to update /etc/fstab" - that's expected
+parted /dev/[DISK] -- mklabel gpt
+parted /dev/[DISK] -- mkpart ESP fat32 1MB 1GB
+parted /dev/[DISK] -- set 1 esp on
+parted /dev/[DISK] -- mkpart root ext4 1GB 100%
+
+# check to make sure you see the new partitions, and to confirm their names to use below for [PART1] and [PART2]
+lsblk -o NAME,SIZE,MODEL,FSTYPE,LABEL,MOUNTPOINTS
 
 # format with labels so we can refer to the partitions by name
-# I'm using DISKp1/2 here as if it's an NVMe drive, but on a SATA drive it would just be DISK1/2
-mkfs.fat -F 32 -n boot /dev/DISKp1
-mkfs.ext4 -L nixos /dev/DISKp2
+# you'll get a warning about lowercase labels not working properly on some systems - that's fine
+mkfs.fat -F 32 -n boot /dev/[PART1]
+mkfs.ext4 -L nixos /dev/[PART2]
+
+# check again, you should see FSTYPE and LABEL now on your two partitions
+lsblk -o NAME,SIZE,MODEL,FSTYPE,LABEL,MOUNTPOINTS
 
 # Mount where the installer expects them
 mount /dev/disk/by-label/nixos /mnt
 mkdir -p /mnt/boot
 mount -o umask=077 /dev/disk/by-label/boot /mnt/boot
 
+# check again, now you should see mountpoints on those partitions
+lsblk -o NAME,SIZE,MODEL,FSTYPE,LABEL,MOUNTPOINTS
+
 # Detect the hardware and write starter config files
 nixos-generate-config --root /mnt
 ```
+So at this point you have:
+- on this machine:
+  - ✅ a `hardware-configuration.nix` that matches this machine
+  - ❌ a generated starter `configuration.nix`
+- in the repo:
+  - ❌ a `hardware-configuration.nix` from your previous testing machine
+  - ✅ the proper `configuration.nix`
+ 
+We want both places to have the new `hardware-configuration.nix` that we just generated but the configured `configuration.nix` from the repo, so we have to do some swapping around.
 
-Get the `configuration.nix` from the repo into `/mnt/etc/nixos` to replace the generated starter one:
+First, get the `configuration.nix` from the repo into `/mnt/etc/nixos` to replace the generated starter one:
 ```sh
-nix-shell -p git
+nix-shell -p git # this puts us in a temp shell with git "installed" for the duration of the shell session
 cd /tmp
 git clone https://github.com/Biggels/dotfiles.git
-cp dotfiles/nixos/configuration.nix /mnt/etc/nixos # replaces the one that's there
+cp dotfiles/nixos/configuration.nix /mnt/etc/nixos/configuration.nix # replaces the one that's there, which is what we want
+
+# double check that it's actually your config
+head /mnt/etc/nixos/configuration.nix
 ```
 
 Install and set passwords
@@ -53,21 +76,36 @@ nixos-install
 # it will ask to set the root password at the end - do that
 
 # then run this to set the password for the user
-nixos-enter --root /mnt -c 'passwd paperbugger'
+nixos-enter --root /mnt -c 'passwd paperbugger' # or whatever the username is, if you've changed it
 ```
 
 Reboot into the installed OS on the hard drive.
 
-Clone dotfiles properly and get the new hardware-configuration.nix into the repo:
+You'll be in a desktop environment now, so launch your terminal (Konsole, e.g.) and continue with setup:
+
+First you'll need to generate your ssh key and get it into GitHub, so we can actually make changes to the repo, not just clone it
+You could either sign into the browser and sign into GitHub and upload it manually, or you can use the gh cli, which is what we'll do here
+
 ```sh
-ssh-keygen # copy this into Github
+ssh-keygen
+nix-shell -p gh
+gh auth login
+# Pick GitHub.com -> Login with web browser -> SSH -> upload existing public key -> give it a title, then open the url (github.com/login/device) on your phone, sign in to GitHub if you aren't already, and enter the one-time code it gave you in the terminal
+# you can press enter to open the url in the browser on the desktop and then just close it, and it should say Authentication complete and uploaded the SSH key to your GitHub account
+ssh -T git@github.com # to test
+# and as long as it's working, you can exit the temp shell with Ctrl + D
+```
+
+Then we want to clone dotfiles and get the new hardware-configuration.nix into the repo: 
+```sh
 cd ~
 git clone git@github.com:Biggels/dotfiles.git
 cd dotfiles
 
-stow --no-folding git # to get user.name and user.email set
+stow --no-folding git # to get user.name and user.email set - look for a symlink ~/.gitconfig to confirm it worked
 
 cp /etc/nixos/hardware-configuration.nix nixos/hardware-configuration.nix # replaces the one that's there
+git diff # confirm the changes
 git add nixos/hardware-configuration.nix
 git commit -m "update hardware-configuration.nix for new machine"
 git push
@@ -75,10 +113,13 @@ git push
 
 Now you have the correct `configuration.nix` and `hardware-configuration.nix` in the repo, so you can stow and rebuild:
 ```sh
-mv /etc/nixos/configuration.nix ~/configuration-backup.nix
-mv /etc/nixos/hardware-configuration.nix ~/hardware-configuration-backup.nix
+# The existing config files need to be gone for stow to work, you can delete them, but here we'll just move them just in case
+sudo mv /etc/nixos/configuration.nix ~/configuration-backup.nix
+sudo mv /etc/nixos/hardware-configuration.nix ~/hardware-configuration-backup.nix
+ls /etc/nixos # to confirm they're gone
 
 sudo stow --target=/etc/nixos --no-folding nixos
+ls /etc/nixos # to confirm the symlinks are there
 sudo nixos-rebuild switch
 ```
 

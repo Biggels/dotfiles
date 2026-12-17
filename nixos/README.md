@@ -95,7 +95,7 @@ ssh-keygen
 nix-shell -p gh
 GH_BROWSER=echo gh auth login # the GH_BROWSER=echo part just prints the url instead of opening the desktop browser
 # Pick GitHub.com -> Login with web browser -> SSH -> upload existing public key -> give it a title, then open the url (github.com/login/device) on your phone, sign in to GitHub if you aren't already, and enter the one-time code it gave you in the terminal
-# you can press enter to open the url in the browser on the desktop and then just close it, and it should say Authentication complete and uploaded the SSH key to your GitHub account. test with:
+# back on the desktop, you can press enter to print the url, and it should say Authentication complete and uploaded the SSH key to your GitHub account. test with:
 ssh -T git@github.com
 # and as long as it's working, log out of the gh cli with:
 gh auth logout

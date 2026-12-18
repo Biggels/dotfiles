@@ -37,7 +37,7 @@ lsblk -o NAME,SIZE,MODEL,FSTYPE,LABEL,MOUNTPOINTS
 # format with labels so we can refer to the partitions by name
 # you'll get a warning about lowercase labels not working properly on some systems - that's fine
 mkfs.fat -F 32 -n boot /dev/[PART1]
-mkfs.ext4 -L nixos /dev/[PART2]
+mkfs.ext4 -L nixos /dev/[PART2] # if this isn't an empty drive, you'll see a message and a counter about discording device blocks - that's expected
 
 # check again, you should see FSTYPE and LABEL now on your two partitions
 lsblk -o NAME,SIZE,MODEL,FSTYPE,LABEL,MOUNTPOINTS
@@ -112,12 +112,13 @@ stow --no-folding git # to get user.name and user.email set - look for a symlink
 
 cp /etc/nixos/hardware-configuration.nix nixos/hardware-configuration.nix # replaces the one that's there
 git diff # confirm the changes
+# if your previous hardware-configuration.nix is from a VM, then you may see a new import: modulesPath + "installer/scan/not-detected.nix" - nix adds this on bare metal machines but not in VMs; that module enables non-free firmware as a safety net in case it missed a device that needs firmware
 git add nixos/hardware-configuration.nix
 git commit -m "update hardware-configuration.nix for new machine"
 git push
 ```
 
-Now you have the correct `configuration.nix` and `hardware-configuration.nix` in the repo, so you can stow and rebuild:
+Now you have the correct `configuration.nix` and `hardware-configuration.nix` in the repo, so you can stow so you have them both on the machine as well, and then rebuild to make sure it's working:
 ```sh
 # The existing config files need to be gone for stow to work, you can delete them, but here we'll just move them just in case
 sudo mv /etc/nixos/configuration.nix ~/configuration-backup.nix
@@ -125,7 +126,7 @@ sudo mv /etc/nixos/hardware-configuration.nix ~/hardware-configuration-backup.ni
 ls /etc/nixos # to confirm they're gone
 
 sudo stow --target=/etc/nixos --no-folding nixos
-ls /etc/nixos # to confirm the symlinks are there
+ls -l /etc/nixos # to confirm the symlinks are there
 sudo nixos-rebuild switch
 ```
 

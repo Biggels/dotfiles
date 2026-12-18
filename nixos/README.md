@@ -37,7 +37,7 @@ lsblk -o NAME,SIZE,MODEL,FSTYPE,LABEL,MOUNTPOINTS
 # format with labels so we can refer to the partitions by name
 # you'll get a warning about lowercase labels not working properly on some systems - that's fine
 mkfs.fat -F 32 -n boot /dev/[PART1]
-mkfs.ext4 -L nixos /dev/[PART2] # if this isn't an empty drive, you'll see a message and a counter about discording device blocks - that's expected
+mkfs.ext4 -L nixos /dev/[PART2] # on an SSD, you'll see a message and a counter about discarding device blocks - that's expected
 
 # check again, you should see FSTYPE and LABEL now on your two partitions
 lsblk -o NAME,SIZE,MODEL,FSTYPE,LABEL,MOUNTPOINTS
@@ -112,7 +112,8 @@ stow --no-folding git # to get user.name and user.email set - look for a symlink
 
 cp /etc/nixos/hardware-configuration.nix nixos/hardware-configuration.nix # replaces the one that's there
 git diff # confirm the changes
-# if your previous hardware-configuration.nix is from a VM, then you may see a new import: modulesPath + "installer/scan/not-detected.nix" - nix adds this on bare metal machines but not in VMs; that module enables non-free firmware as a safety net in case it missed a device that needs firmware
+# if your previous hardware-configuration.nix is from a VM, then you may see a new import: modulesPath + "/installer/scan/not-detected.nix" - nix adds this on bare metal machines but not in VMs; that module enables non-free firmware as a safety net in case it missed a device that needs firmware
+# and you actually might see this being used later in the diff to enable cpu microcode (hardware.cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;)
 git add nixos/hardware-configuration.nix
 git commit -m "update hardware-configuration.nix for new machine"
 git push

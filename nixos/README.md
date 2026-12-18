@@ -134,13 +134,22 @@ sudo nixos-rebuild switch
 Then you can stow the rest of the packages (see the root [README](../README.md)) so that user-side config is done.
 
 ## After the install:
+- set up LibreWolf
+  - disable some of the more aggressive privacy/anonymity settings
+  - turn on sync, sign in to Firefox, confirm extensions, etc. load in
+  - sign in to Bitwarden
+  - sign in email, github, claude, etc.
 - NVIDIA drivers
 - partition games, format ext4 and call it games, reboot, then chown the mount point to my user
 - test installing games to the games drive (can temporarily mount the windows E drive, games-win, from Dolphin to copy over any that are already there and then tell Steam to "install" them to save download time)
 - turn off ssh
 - test audio
 - add Windows to boot menu
+- add NixOS to the BIOS boot menu
 - get printing working
+- add wl-clipboard
+- logitech mouse mapping software?
+- bitwarden desktop, or just leave it in the browser?
 - test flakes to add nixfmt to the dotfiles dev environment
 - then test a dev environment for working with exercism cli
 - then one for having chatgpt optimize llama.cpp/vllm/whatever for my hardware to see what tok/s we can get for qwen and inkling

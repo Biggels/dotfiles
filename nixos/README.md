@@ -154,3 +154,4 @@ Then you can stow the rest of the packages (see the root [README](../README.md))
 - [ ] then test a dev environment for working with exercism cli
 - [ ] then one for having chatgpt optimize llama.cpp/vllm/whatever for my hardware to see what tok/s we can get for qwen and inkling
 - [ ] then one for boot.dev, start working on the RAG course
+- [ ] synology drive sync client or mapping the drives directly
